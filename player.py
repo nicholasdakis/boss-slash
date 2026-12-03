@@ -3,7 +3,7 @@ from bullet import Bullet
 from enemy import Enemy
 
 class Player:
-    def __init__(self, x, y, speed=7.5, max_health=0, damage_dealt=12.5, coins=0, upgrades=None):
+    def __init__(self, x, y, speed=7.5, max_health=100, damage_dealt=12.5, coins=0, upgrades=None):
         self.upgrades=upgrades or {}
         # placeholder player
         self.image = pygame.Surface((50,30))

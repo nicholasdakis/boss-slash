@@ -145,7 +145,7 @@ class Main:
                 self.player.update()
                 # if player dies, save coin amount and go to shop
                 if self.player.player_died():
-                    self.data_manager.store_coins(self.player.coins) # update the json data file
+                    self.data_manager.store_flat_value("coins", self.player.coins) # update the json data file
                     self.persistent_coin_count = self.player.coins # update persistent coin count, since player didn't leave mid-playthrough
                     self.state="shop"
                     pygame.mixer.music.stop() # stop menu theme
@@ -351,12 +351,8 @@ class Main:
     def reset_game(self):
         screen_w, screen_h = self.screen.get_size()
         # load the stored upgrades
-        upgrades = {
-            "fire_rate": self.data_manager.data.get("fire_rate", 0),
-            "damage": self.data_manager.data.get("damage", 0),
-            "vitality": self.data_manager.data.get("vitality", 0),
-            "speed": self.data_manager.data.get("speed", 0)
-        }
+        upgrades = {key: value for key, value in self.data_manager.data["upgrade_levels"].items()}
+
         self.player = Player(screen_w // 2, screen_h - 20,upgrades=upgrades) # reset player position
         self.shop = Shop(self.screen,self.data_manager,self.player)
         self.player.coins=self.persistent_coin_count

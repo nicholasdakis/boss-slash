@@ -108,13 +108,13 @@ class Shop:
             button = getattr(self, button_attr)
             button.text = self.get_upgrade_text(upgrade_name.capitalize(), current_level + 1)
             # update json file
-            self.data_manager.store_upgrade(upgrade_name,current_level+1)
+            self.data_manager.store_nested_value("upgrade_levels", upgrade_name, current_level + 1)
         else: # not enough coins to upgrade
             self.sound_error.play()
     
     def load_upgrades(self):
-        for upgrade_name in ["fire_rate", "damage", "vitality", "speed"]:
-            level = self.data_manager.data.get(upgrade_name, 0)
+        for upgrade_name in self.data_manager.data["upgrade_levels"]:
+            level = self.data_manager.data["upgrade_levels"][upgrade_name]
             setattr(self, f"{upgrade_name}_level", level)
             button = getattr(self, f"{upgrade_name}_button")
             button.text = self.get_upgrade_text(upgrade_name.capitalize(), level)

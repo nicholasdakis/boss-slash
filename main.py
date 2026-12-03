@@ -8,6 +8,7 @@ from enemy import Enemy
 from pickups import CoinPickup, HealthPickup
 from data_manager import DataManager
 from shop import Shop
+from slime import Slime
 
 class Main:
     def __init__ (self):
@@ -153,7 +154,7 @@ class Main:
                     if current_time-self.last_enemy_spawn_time>self.enemy_spawn_delay:
                         screen_w, _ = self.screen.get_size() # height not needed
                         enemy_x = random.randint(0, screen_w - 40)  # enemy width=40
-                        enemy = Enemy(enemy_x, -30)  # spawn above screen
+                        enemy = Slime(enemy_x, -30) # spawn above screen
                         self.enemies.append(enemy)
                         self.last_enemy_spawn_time = current_time
                         self.enemy_spawn_delay = random.randint(3000, 3500)  # reset delay

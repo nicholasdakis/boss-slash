@@ -1,8 +1,11 @@
-import sys, pygame, random
+import sys
+import random
+
+import pygame
+
 from player import Player
 from enemy import Enemy
-from pickups import CoinPickup
-from pickups import HealthPickup
+from pickups import CoinPickup, HealthPickup
 from data_manager import DataManager
 from shop import Shop
 
@@ -14,11 +17,8 @@ class Main:
         self.clock = pygame.time.Clock() # controls frame rate
         self.fps=60 # cap fps to 60 initially
         self.state="mainmenu"
-        self.update_mainmenu_buttons() # dynamically update menu button hitboxes
         # add the background image for the main menu
         self.background_image=pygame.image.load(f"images/mainMenuBG.png").convert_alpha()
-        # flag to see if the mouse is hovering
-        self.hovering=False
         #load menu theme indefinitely
         pygame.mixer.music.load("audios/menu_theme.wav")
         pygame.mixer.music.play(-1)
@@ -46,9 +46,6 @@ class Main:
         self.enemies=[]
         self.enemy_spawn_delay=random.randint(3000,3500) # spawn delay of enemies is between 3 and 3.5 seconds
         self.last_enemy_spawn_time=pygame.time.get_ticks()
-        # load PERSISTENT items
-        self.data_manager.load()
-        self.persistent_coin_count = self.data_manager.data.get("coins", 0)  # load coins count if exists
 
     def run(self):
         running=True
@@ -60,10 +57,11 @@ class Main:
                     running=False
 
                 elif event.type==pygame.VIDEORESIZE:
-                    self.screen=pygame.display.set_mode((event.w,event.h),pygame.RESIZABLE) # handle resizing
                     # make sure the player stays at the bottom of the screen after the user resizes the window
-                    before_width,before_height=self.screen.get_size()
-                    after_width,after_height=event.w,event.h
+                    before_width, before_height = self.screen.get_size()
+                    self.screen = pygame.display.set_mode((event.w, event.h), pygame.RESIZABLE)
+                    after_width, after_height = event.w, event.h
+
                     if self.state == "play" and self.player:
                         self.reposition_player_x(before_width, before_height, after_width, after_height)
 
@@ -145,48 +143,45 @@ class Main:
                 self.player.update()
                 # if player dies, save coin amount and go to shop
                 if self.player.player_died():
-                    self.data_manager.store_flat_value("coins", self.player.coins) # update the json data file
-                    self.persistent_coin_count = self.player.coins # update persistent coin count, since player didn't leave mid-playthrough
                     self.state="shop"
                     pygame.mixer.music.stop() # stop menu theme
                     pygame.mixer.music.load("audios/shop_theme.wav")
                     pygame.mixer.music.play(-1)
-                # spawn enemies
-                current_time=pygame.time.get_ticks()
-                if current_time-self.last_enemy_spawn_time>self.enemy_spawn_delay:
-                    screen_w, _ = self.screen.get_size() # height not needed
-                    enemy_x = random.randint(0, screen_w - 40)  # enemy width=40
-                    enemy = Enemy(enemy_x, -30)  # spawn above screen
-                    self.enemies.append(enemy)
-                    self.last_enemy_spawn_time = current_time
-                    self.enemy_spawn_delay = random.randint(3000, 3500)  # reset delay
-                # update enemies
-                for enemy in self.enemies:
-                    enemy.update()
-                    enemy.draw(self.screen)
-                    if enemy.off_screen(self.screen.get_size()): # if enemy is off screen before player kills, player loses health
-                        self.player.current_health-=10
-                        self.enemies.remove(enemy)
-                        self.player.sound_player_hurt.play()
-                # update coins
-                for coin in self.coins[:]:
-                    coin.update()
-                    coin.draw(self.screen)
-                    if coin.off_screen(self.screen.get_size()): # coin inherits enemy, so uses same logic
-                        self.coins.remove(coin)
-                # update hearts
-                for heart in self.hearts[:]:
-                    heart.update()
-                    heart.draw(self.screen)
-                    if heart.off_screen(self.screen.get_size()):
-                        self.hearts.remove(heart)
+                else:
+                    # spawn enemies
+                    current_time=pygame.time.get_ticks()
+                    if current_time-self.last_enemy_spawn_time>self.enemy_spawn_delay:
+                        screen_w, _ = self.screen.get_size() # height not needed
+                        enemy_x = random.randint(0, screen_w - 40)  # enemy width=40
+                        enemy = Enemy(enemy_x, -30)  # spawn above screen
+                        self.enemies.append(enemy)
+                        self.last_enemy_spawn_time = current_time
+                        self.enemy_spawn_delay = random.randint(3000, 3500)  # reset delay
+                    # update enemies
+                    for enemy in self.enemies[:]:
+                        enemy.update()
 
-                # updates / checks
-                self.update_bullets_and_enemies()
-                self.player.check_player_and_enemy_collide(self.enemies) # check if the enemy and player are touching
-                self.check_coin_pickup() # check if player and a coin are touching
-                self.check_heart_pickup()
-              
+                        if enemy.off_screen(self.screen.get_size()): # if enemy is off screen before player kills, player loses health
+                            self.player.player_took_damage(10)
+                            self.enemies.remove(enemy)
+                    # update coins
+                    for coin in self.coins[:]:
+                        coin.update()
+    
+                        if coin.off_screen(self.screen.get_size()): # coin inherits enemy, so uses same logic
+                            self.coins.remove(coin)
+                    # update hearts
+                    for heart in self.hearts[:]:
+                        heart.update()
+            
+                        if heart.off_screen(self.screen.get_size()):
+                            self.hearts.remove(heart)
+
+                    # updates / checks
+                    self.update_bullets_and_enemies()
+                    self.player.check_player_and_enemy_collide(self.enemies) # check if the enemy and player are touching
+                    self.check_coin_pickup() # check if player and a coin are touching
+                    self.check_heart_pickup()
 
             # show appropriate screen based on game scene:
             if self.state=="mainmenu":
@@ -287,7 +282,7 @@ class Main:
         if self.player:
             x,y=20,50 # coins under health bar
             font = pygame.font.SysFont(None, 18)
-            text = font.render(f"Coins: {self.player.coins}", True, (255, 215, 0))
+            text = font.render(f"Coins: {self.data_manager.data['coins']}", True, (255, 215, 0))
             self.screen.blit(text, (x,y))
 
 
@@ -319,10 +314,12 @@ class Main:
             for enemy in self.enemies[:]:
                 if bullet.rect.colliderect(enemy.rect): # if a bullet hits an enemy
                     self.player.bullets.remove(bullet)
-                    enemy.health-=self.player.damage_dealt # subtract health based on shot damage
-                    if (enemy.health<=0):
+                    enemy.took_damage(self.player.damage_dealt)
+
+                    if enemy.is_dead():
                         self.sound_enemy_death.play()
                         self.enemies.remove(enemy)
+
                         if (random.random()<0.25): # 25% chance for enemy to drop coin on death
                             coin=CoinPickup(enemy.rect.x,enemy.rect.y)
                             self.coins.append(coin)
@@ -334,7 +331,7 @@ class Main:
     def check_coin_pickup(self): # checks if the player collided with an on-screen coin
         for coin in self.coins[:]:
             if self.player.rect.colliderect(coin.rect):
-                self.player.coins += 1 # current coin count (not persistent unless player dies)
+                self.data_manager.store_flat_value("coins", self.data_manager.data["coins"] + 1)
                 self.sound_coin_pickup.play()
                 self.coins.remove(coin)
 
@@ -355,7 +352,6 @@ class Main:
 
         self.player = Player(screen_w // 2, screen_h - 20,upgrades=upgrades) # reset player position
         self.shop = Shop(self.screen,self.data_manager)
-        self.player.coins=self.persistent_coin_count
         self.enemies = [] # clear enemies
         self.coins = [] # clear coins
         self.hearts = [] # clear hearts

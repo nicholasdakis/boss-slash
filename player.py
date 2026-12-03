@@ -1,9 +1,8 @@
-import pygame, random
+import pygame
 from bullet import Bullet
-from enemy import Enemy
 
 class Player:
-    def __init__(self, x, y, speed=7.5, base_health=100, damage_dealt=12.5, coins=0, upgrades=None):
+    def __init__(self, x, y, speed=7.5, base_health=100, damage_dealt=12.5, upgrades=None):
         self.upgrades=upgrades or {}
         # placeholder player
         self.image = pygame.Surface((50,30))
@@ -32,6 +31,7 @@ class Player:
         
     def player_took_damage(self,damage_count):
         self.current_health-=damage_count
+        self.sound_player_hurt.play()
         if self.current_health<0:
             self.current_health=0
 
@@ -63,7 +63,7 @@ class Player:
         screen_height=pygame.display.get_surface().get_height()
         for bullet in self.bullets[:]: # slice the list
             bullet.update()
-            if bullet.bullet_off_screen(screen_height):
+            if bullet.off_screen(screen_height):
                 self.bullets.remove(bullet)
             
     def fire(self):
@@ -76,5 +76,4 @@ class Player:
         for enemy in enemies:
             if self.rect.colliderect(enemy.rect):
                 self.player_took_damage(10) # if enemy touches player lose 10 health (fixed amount)
-                self.sound_player_hurt.play()
                 enemies.remove(enemy)

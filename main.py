@@ -164,7 +164,7 @@ class Main:
                 for enemy in self.enemies:
                     enemy.update()
                     enemy.draw(self.screen)
-                    if enemy.enemy_off_screen(self.screen.get_size()): # if enemy is off screen before player kills, player loses health
+                    if enemy.off_screen(self.screen.get_size()): # if enemy is off screen before player kills, player loses health
                         self.player.current_health-=10
                         self.enemies.remove(enemy)
                         self.player.sound_player_hurt.play()
@@ -172,13 +172,13 @@ class Main:
                 for coin in self.coins[:]:
                     coin.update()
                     coin.draw(self.screen)
-                    if coin.enemy_off_screen(self.screen.get_size()): # coin inherits enemy, so uses same logic
+                    if coin.off_screen(self.screen.get_size()): # coin inherits enemy, so uses same logic
                         self.coins.remove(coin)
                 # update hearts
                 for heart in self.hearts[:]:
                     heart.update()
                     heart.draw(self.screen)
-                    if heart.enemy_off_screen(self.screen.get_size()):
+                    if heart.off_screen(self.screen.get_size()):
                         self.hearts.remove(heart)
 
                 # updates / checks

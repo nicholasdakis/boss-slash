@@ -354,7 +354,7 @@ class Main:
         upgrades = {key: value for key, value in self.data_manager.data["upgrade_levels"].items()}
 
         self.player = Player(screen_w // 2, screen_h - 20,upgrades=upgrades) # reset player position
-        self.shop = Shop(self.screen,self.data_manager,self.player)
+        self.shop = Shop(self.screen,self.data_manager)
         self.player.coins=self.persistent_coin_count
         self.enemies = [] # clear enemies
         self.coins = [] # clear coins

@@ -11,6 +11,7 @@ from shop import Shop
 from slime import Slime
 from bat import Bat
 from giant import Giant
+from event_handler import handle_events
 
 class Main:
     def __init__ (self):
@@ -54,93 +55,7 @@ class Main:
         running=True
         while running:
             dt = self.clock.tick(self.fps) / 1000
-            events = pygame.event.get()
-            for event in events:
-                
-                if event.type==pygame.QUIT:
-                    running=False
-
-                elif event.type==pygame.VIDEORESIZE:
-                    # make sure the player stays at the bottom of the screen after the user resizes the window
-                    before_width, before_height = self.screen.get_size()
-                    self.screen = pygame.display.set_mode((event.w, event.h), pygame.RESIZABLE)
-                    after_width, after_height = event.w, event.h
-
-                    if self.state == "play" and self.player:
-                        self.reposition_player_x(before_width, before_height, after_width, after_height)
-
-                    # detect mouse motions
-                elif event.type==pygame.KEYDOWN:
-                    # escape goes to main menu, except in play it goes to pause menu, and pause menu goes to main menu or back to play
-                    if (event.key==pygame.K_ESCAPE):
-                        if self.state=="play":
-                            self.state="pausemenu"
-                            pygame.mixer.music.set_volume(0.5)
-                        elif self.state=="settings" or self.state=="achievements" or self.state=="credits":
-                            self.state="mainmenu" # don't start the song over, since they have the same theme as main menu
-                        elif self.state=="mainmenu": # if you press ESC while on main menu, close the game
-                            running=False
-                        else:
-                            self.state="mainmenu"
-                            pygame.mixer.music.stop() # stop play theme
-                            pygame.mixer.music.load("audios/menu_theme.wav")
-                            pygame.mixer.music.play(-1)
-                    # pressing space while in pause menu goes back to play
-                    if (event.key==pygame.K_SPACE):
-                        if self.state=="pausemenu": # if in pause menu, simply resume current game
-                            self.state="play"
-                        elif self.state=="mainmenu": # if in main menu, start a fresh game
-                            self.state="play"
-                            pygame.mixer.music.stop() # stop menu theme
-                            pygame.mixer.music.load("audios/play_theme.wav")
-                            pygame.mixer.music.play(-1)
-                            self.reset_game()
-
-                            pygame.mixer.music.set_volume(1.0)
-                            
-                elif event.type == pygame.MOUSEMOTION and self.state=="mainmenu":
-                    if not self.buttons_ready(): # check if the buttons are initialized
-                        continue  # skip if not initialized (prevents crashing if hovering too early after bootup)
-                        # detect which button is hovered over
-                    pos = event.pos
-                    hovered_now = None
-                    if self.play_button_rect.collidepoint(pos):
-                        hovered_now = "play"
-                    elif self.settings_button_rect.collidepoint(pos):
-                        hovered_now = "settings"
-                    elif self.credits_button_rect.collidepoint(pos):
-                        hovered_now = "credits"
-                    elif self.achievements_button_rect.collidepoint(pos):
-                        hovered_now = "achievements"
-                    if hovered_now != getattr(self, "hovered_button", None): # if currently hovering over a new button or over the first button
-                        self.hovered_button = hovered_now # update which button is hovered over
-                        if (hovered_now is not None): # only make a sound when hovering on a button, not when going off of it
-                            self.sound_hover.play()
-
-                elif event.type == pygame.MOUSEBUTTONDOWN and self.state=="mainmenu":
-                    # make sure buttons are not hovered too early
-                    if not self.buttons_ready():
-                            continue
-                    # handle clicking different buttons
-                    pos = event.pos
-                    clicked_now = None
-                    if self.play_button_rect.collidepoint(pos):
-                        clicked_now = "play"
-                    elif self.settings_button_rect.collidepoint(pos):
-                        clicked_now = "settings"
-                    elif self.credits_button_rect.collidepoint(pos):
-                        clicked_now = "credits"
-                    elif self.achievements_button_rect.collidepoint(pos):
-                        clicked_now = "achievements"
-                    if clicked_now:
-                        self.sound_click.play() # click sound
-                        self.state=clicked_now # change state (game scene) to what was clicked
-                    # change to play theme
-                    if (clicked_now=="play"):
-                        pygame.mixer.music.stop() # stop menu theme
-                        pygame.mixer.music.load("audios/play_theme.wav")
-                        pygame.mixer.music.play(-1)
-                        self.reset_game() # start the game from the start if the player exits
+            running = handle_events(self, pygame.event.get())
 
             #update player every frame
             if self.state=="play" and self.player:

@@ -254,12 +254,7 @@ class Main:
         for bullet in self.player.bullets[:]:
             for enemy in self.enemies[:]:
                 if bullet.rect.colliderect(enemy.rect): # if a bullet hits an enemy
-                    self.player.bullets.remove(bullet)
-                    enemy.took_damage(self.player.damage_dealt)
-                    self.show_damage(enemy)
-
-                    if enemy.is_dead():
-                        self.handle_enemy_death(enemy)
+                    self.handle_enemy_damage(enemy, bullet)
                     break # bullet should only hit one enemy each
 
 
@@ -280,6 +275,14 @@ class Main:
             "pos": pos,
             "timer": 0.7,
         })
+
+    def handle_enemy_damage(self, enemy, bullet):
+        self.player.bullets.remove(bullet)
+        enemy.took_damage(self.player.damage_dealt)
+        self.show_damage(enemy)
+
+        if enemy.is_dead():
+            self.handle_enemy_death(enemy)
 
     def check_coin_pickup(self): # checks if the player collided with an on-screen coin
         for coin in self.coins[:]:

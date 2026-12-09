@@ -2,12 +2,13 @@ import pygame
 from bullet import Bullet
 
 class Player:
-    def __init__(self, x, y, speed=7.5, base_health=100, damage_dealt=12.5, upgrades=None):
+    def __init__(self, x, y, speed=450, base_health=100, damage_dealt=12.5, upgrades=None):
         self.upgrades=upgrades or {}
         # placeholder player
         self.image = pygame.Surface((50,30))
         self.image.fill((50,30,30)) # player visual
         self.rect=self.image.get_rect(midbottom=(x,y)) # player hitbox
+        self.x = float(self.rect.x)
         # bullets / firing
         self.bullets=[] # holds active bullets
         self.last_fire_time=0
@@ -41,17 +42,21 @@ class Player:
     def draw(self,screen):
         screen.blit(self.image,self.rect)
 
-    def update(self):
+    def update(self, dt):
         keys = pygame.key.get_pressed()  # get all key states
         if keys[pygame.K_LEFT] or keys[pygame.K_a]:
-            self.rect.x -= self.speed
+            self.x -= self.speed * dt
         if keys[pygame.K_RIGHT] or keys[pygame.K_d]:
-            self.rect.x += self.speed
+            self.x += self.speed * dt
+        self.rect.x = round(self.x)
+
             # stay in screen bounds based on user's window
         if self.rect.right > pygame.display.get_surface().get_width():
             self.rect.right = pygame.display.get_surface().get_width()
+            self.x = float(self.rect.x)
         if self.rect.left < 0:
             self.rect.left=0
+            self.x = float(self.rect.x)
 
         # handle firing
         current_time=pygame.time.get_ticks()
@@ -62,7 +67,7 @@ class Player:
         # update bullets
         screen_height=pygame.display.get_surface().get_height()
         for bullet in self.bullets[:]: # slice the list
-            bullet.update()
+            bullet.update(dt)
             if bullet.off_screen(screen_height):
                 self.bullets.remove(bullet)
             

@@ -18,7 +18,7 @@ class Main:
         size = width,height = 1280, 720
         self.screen = pygame.display.set_mode(size,pygame.RESIZABLE)
         self.clock = pygame.time.Clock() # controls frame rate
-        self.fps=60 # cap fps to 60 initially
+        self.fps=0
         self.state="mainmenu"
         # add the background image for the main menu
         self.background_image=pygame.image.load(f"images/mainMenuBG.png").convert_alpha()
@@ -53,6 +53,7 @@ class Main:
     def run(self):
         running=True
         while running:
+            dt = self.clock.tick(self.fps) / 1000
             events = pygame.event.get()
             for event in events:
                 
@@ -143,7 +144,7 @@ class Main:
 
             #update player every frame
             if self.state=="play" and self.player:
-                self.player.update()
+                self.player.update(dt)
                 # if player dies, save coin amount and go to shop
                 if self.player.player_died():
                     self.state="shop"
@@ -163,20 +164,20 @@ class Main:
                         self.enemy_spawn_delay = random.randint(3000, 3500)  # reset delay
                     # update enemies
                     for enemy in self.enemies[:]:
-                        enemy.update()
+                        enemy.update(dt)
 
                         if enemy.off_screen(self.screen.get_size()): # if enemy is off screen before player kills, player loses health
                             self.player.player_took_damage(10)
                             self.enemies.remove(enemy)
                     # update coins
                     for coin in self.coins[:]:
-                        coin.update()
+                        coin.update(dt)
     
                         if coin.off_screen(self.screen.get_size()): # coin inherits enemy, so uses same logic
                             self.coins.remove(coin)
                     # update hearts
                     for heart in self.hearts[:]:
-                        heart.update()
+                        heart.update(dt)
             
                         if heart.off_screen(self.screen.get_size()):
                             self.hearts.remove(heart)
@@ -206,7 +207,6 @@ class Main:
             
             pygame.display.set_caption(f"Boss Slash - {self.clock.get_fps():.2f} FPS") # caption (currently shows fps also)
             pygame.display.flip() # update display
-            self.clock.tick(self.fps) # cap at user's chosen fps
     
     def draw_mainmenu(self):
             self.update_mainmenu_buttons() # dynamically update menu button hitboxes

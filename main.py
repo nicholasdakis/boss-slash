@@ -20,6 +20,8 @@ class Main:
         self.screen = pygame.display.set_mode(size,pygame.RESIZABLE)
         self.clock = pygame.time.Clock() # controls frame rate
         self.fps=0
+        self.font = pygame.font.Font(None, 28)
+        self.damage_popups = []
         self.state="mainmenu"
         # add the background image for the main menu
         self.background_image=pygame.image.load(f"images/mainMenuBG.png").convert_alpha()
@@ -82,6 +84,12 @@ class Main:
             pygame.mixer.music.load("audios/shop_theme.wav")
             pygame.mixer.music.play(-1)
         else:
+            # update damage popups
+            for popup in self.damage_popups[:]:
+                popup["pos"].y -= 50 * dt
+                popup["timer"] -= dt
+                if popup["timer"] <= 0:
+                    self.damage_popups.remove(popup)
             # spawn enemies
             current_time=pygame.time.get_ticks()
             if current_time-self.last_enemy_spawn_time>self.enemy_spawn_delay:
@@ -159,6 +167,9 @@ class Main:
             # draw health pickups
             for heart in self.hearts:
                 heart.draw(self.screen)
+            # draw damage popups
+            for popup in self.damage_popups:
+                self.screen.blit(popup["surf"], popup["pos"])
             # below are drawn last to appear on top
             self.draw_player_health() #hp bar
             self.draw_player_coins() # coins bar
@@ -245,10 +256,30 @@ class Main:
                 if bullet.rect.colliderect(enemy.rect): # if a bullet hits an enemy
                     self.player.bullets.remove(bullet)
                     enemy.took_damage(self.player.damage_dealt)
+                    self.show_damage(enemy)
 
                     if enemy.is_dead():
                         self.handle_enemy_death(enemy)
                     break # bullet should only hit one enemy each
+
+
+    def show_damage(self, enemy):
+        amount = self.player.damage_dealt
+        remaining_health = enemy.health
+        color = "red" if remaining_health / enemy.max_health < 0.5 else "white"
+        surf = self.font.render(f"-{amount}", True, color)
+
+        # Near the top-center of the enemy, with slight horizontal jitter
+        pos = pygame.Vector2(
+            enemy.rect.centerx - surf.get_width() / 2 + random.randint(-8, 8),
+            enemy.rect.top - 10,
+        )
+
+        self.damage_popups.append({
+            "surf": surf,
+            "pos": pos,
+            "timer": 0.7,
+        })
 
     def check_coin_pickup(self): # checks if the player collided with an on-screen coin
         for coin in self.coins[:]:

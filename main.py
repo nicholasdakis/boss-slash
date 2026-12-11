@@ -12,19 +12,25 @@ from slime import Slime
 from bat import Bat
 from giant import Giant
 from event_handler import handle_events
+import pygame_gui
+from game_buttons import GameButtons
 
 class Main:
     def __init__ (self):
         pygame.init() # constructor
         size = 1280, 720
         self.screen = pygame.display.set_mode(size,pygame.RESIZABLE)
+        # load buttons
+        self.ui_manager = pygame_gui.UIManager(
+            (1280, 720),
+            "theme.json"
+        )
         self.clock = pygame.time.Clock() # controls frame rate
         self.fps=0
         self.font = pygame.font.Font(None, 28)
         self.damage_popups = []
         self.state="mainmenu"
-        # add the background image for the main menu
-        self.background_image=pygame.image.load(f"images/mainMenuBG.png").convert_alpha()
+        self.buttons = GameButtons(self.ui_manager)
         #load menu theme indefinitely
         pygame.mixer.music.load("audios/menu_theme.wav")
         pygame.mixer.music.play(-1)
@@ -34,15 +40,8 @@ class Main:
         self.sound_enemy_death = pygame.mixer.Sound("audios/enemy_death.wav")
         self.sound_coin_pickup = pygame.mixer.Sound("audios/coin_pickup.wav")
         self.sound_heart_pickup = pygame.mixer.Sound("audios/heart_pickup.wav")
-        # create the buttons on the main menu
-        self.play_button_rect = None
-        self.settings_button_rect = None
-        self.credits_button_rect = None
-        self.achievements_button_rect = None
         # load player
         self.player = None
-        # load hover button
-        self.hovered_button = None
         # load game data manager
         self.data_manager = DataManager()
         # pickups (dropped from enemies)
@@ -57,6 +56,7 @@ class Main:
         running=True
         while running:
             dt = self.clock.tick(self.fps) / 1000
+            self.ui_manager.update(dt)
 
             events = pygame.event.get()
             running = handle_events(self, events)
@@ -146,10 +146,8 @@ class Main:
             self.shop.draw()
         
     def draw_mainmenu(self):
-        self.update_mainmenu_buttons() # dynamically update menu button hitboxes
-        # scale the image appropriately
-        scaled_image = pygame.transform.scale(self.background_image, (self.screen.get_width(), self.screen.get_height())) # scale image based on user's window
-        self.screen.blit(scaled_image,(0,0))
+        self.screen.fill((100,100,100))
+        self.ui_manager.draw_ui(self.screen)
 
     def draw_play(self):
         self.screen.fill((50,50,50))
@@ -186,30 +184,6 @@ class Main:
     def draw_pausemenu(self):
         self.screen.fill((20,60,20))
 
-    def update_mainmenu_buttons(self):
-        # size of each button's hitbox
-        screen_w, screen_h = self.screen.get_size()
-        play_width = int(screen_w * 0.26)
-        settings_width = int(screen_w * 0.45)
-        credits_width = int(screen_w * 0.45)
-        achievements_width = int(screen_w * 0.75)
-        button_height = int(screen_h * 0.12) # all have same height
-        # position of each button as fractions of the width and height
-        play_x = int(screen_w * 0.36)
-        play_y = int(screen_h * 0.26)
-        # add gaps between each button and manually align positions on screen
-        settings_x = play_x-110
-        settings_y = play_y + button_height + 20
-        credits_x = play_x-110
-        credits_y = settings_y + button_height + 20
-        achievements_x = play_x-310
-        achievements_y = credits_y + button_height + 30 # 25 instead of 20 to cover all the text
-        # add the hitboxes
-        self.play_button_rect = pygame.Rect(play_x, play_y, play_width, button_height)
-        self.settings_button_rect = pygame.Rect(settings_x, settings_y, settings_width, button_height)
-        self.credits_button_rect = pygame.Rect(credits_x, credits_y, credits_width, button_height)
-        self.achievements_button_rect = pygame.Rect(achievements_x, achievements_y, achievements_width, button_height)
-
     def draw_player_health(self):
         if self.player:
             x,y=20,20 # health in top left corner
@@ -228,16 +202,6 @@ class Main:
             font = pygame.font.SysFont(None, 18)
             text = font.render(f"Coins: {self.data_manager.data['coins']}", True, (255, 215, 0))
             self.screen.blit(text, (x,y))
-
-
-
-    def buttons_ready(self):
-        return (
-            self.play_button_rect is not None and
-            self.settings_button_rect is not None and
-            self.credits_button_rect is not None and
-            self.achievements_button_rect is not None
-        )
         
     def reposition_player_x(self,before_width,before_height,after_width,after_height): # make sure the player stays in the correct relative x position after the window is resized
         if self.player:

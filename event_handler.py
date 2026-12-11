@@ -1,11 +1,13 @@
 
 import pygame
+import pygame_gui
 
 
 def handle_events(game, events):
     running = True
 
     for event in events:
+        game.ui_manager.process_events(event)
 
         if event.type == pygame.QUIT:
             running = False
@@ -14,6 +16,8 @@ def handle_events(game, events):
             # make sure the player stays at the bottom of the screen after the user resizes the window
             before_width, before_height = game.screen.get_size()
             game.screen = pygame.display.set_mode((event.w, event.h), pygame.RESIZABLE)
+            game.ui_manager.set_window_resolution((event.w, event.h))
+            game.buttons.reposition((event.w, event.h))
             after_width, after_height = event.w, event.h
 
             if game.state == "play" and game.player:
@@ -46,51 +50,24 @@ def handle_events(game, events):
                     game.reset_game()
                     pygame.mixer.music.set_volume(1.0)
 
-        elif event.type == pygame.MOUSEMOTION and game.state == "mainmenu":
-            if not game.buttons_ready():
-                continue
-
-            pos = event.pos
-            hovered_now = None
-
-            if game.play_button_rect.collidepoint(pos):
-                hovered_now = "play"
-            elif game.settings_button_rect.collidepoint(pos):
-                hovered_now = "settings"
-            elif game.credits_button_rect.collidepoint(pos):
-                hovered_now = "credits"
-            elif game.achievements_button_rect.collidepoint(pos):
-                hovered_now = "achievements"
-
-            if hovered_now != getattr(game, "hovered_button", None):
-                game.hovered_button = hovered_now
-                if hovered_now is not None:
-                    game.sound_hover.play()
-
-        elif event.type == pygame.MOUSEBUTTONDOWN and game.state == "mainmenu":
-            if not game.buttons_ready():
-                continue
-
-            pos = event.pos
-            clicked_now = None
-
-            if game.play_button_rect.collidepoint(pos):
-                clicked_now = "play"
-            elif game.settings_button_rect.collidepoint(pos):
-                clicked_now = "settings"
-            elif game.credits_button_rect.collidepoint(pos):
-                clicked_now = "credits"
-            elif game.achievements_button_rect.collidepoint(pos):
-                clicked_now = "achievements"
-
-            if clicked_now:
+        elif event.type == pygame_gui.UI_BUTTON_PRESSED:
+            if game.state == "mainmenu":
                 game.sound_click.play()
-                game.state = clicked_now
 
-            if clicked_now == "play":
-                pygame.mixer.music.stop()
-                pygame.mixer.music.load("audios/play_theme.wav")
-                pygame.mixer.music.play(-1)
-                game.reset_game()
+                if event.ui_element == game.buttons.play_button:
+                    game.state = "play"
+                    pygame.mixer.music.stop()
+                    pygame.mixer.music.load("audios/play_theme.wav")
+                    pygame.mixer.music.play(-1)
+                    game.reset_game()
+
+                elif event.ui_element == game.buttons.settings_button:
+                    game.state = "settings"
+
+                elif event.ui_element == game.buttons.credits_button:
+                    game.state = "credits"
+
+                elif event.ui_element == game.buttons.achievements_button:
+                    game.state = "achievements"
 
     return running

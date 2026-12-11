@@ -1,0 +1,30 @@
+
+{
+    "button": {
+        "colours": {
+            "normal_bg": "#292A30",
+            "hovered_bg": "#393A42",
+            "active_bg": "#202127",
+
+            "normal_text": "#E8E5DE",
+            "hovered_text": "#FFFFFF",
+            "active_text": "#E8E5DE",
+
+            "normal_border": "#55565D",
+            "hovered_border": "#D69B52",
+            "active_border": "#A87943"
+        },
+        "font": {
+            "name": "bungee",
+            "size": "22",
+            "bold": "0",
+            "regular_path": "fonts/Bungee-Regular.ttf"
+        },
+        "misc": {
+            "shape": "rounded_rectangle",
+            "shape_corner_radius": "5",
+            "border_width": "1",
+            "shadow_width": "2"
+        }
+    }
+}

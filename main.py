@@ -146,8 +146,9 @@ class Main:
             self.shop.draw()
         
     def draw_mainmenu(self):
-        self.screen.fill((100,100,100))
+        self.screen.fill((100, 100, 100))
         self.ui_manager.draw_ui(self.screen)
+        self.buttons.draw_icons(self.screen)
 
     def draw_play(self):
         self.screen.fill((50,50,50))

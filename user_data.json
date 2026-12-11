@@ -1,5 +1,5 @@
 {
-    "coins": 8,
+    "coins": 10,
     "upgrade_levels": {
         "fire_rate": 0,
         "damage": 0,

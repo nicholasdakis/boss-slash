@@ -18,6 +18,7 @@ from game_buttons import GameButtons
 class Main:
     def __init__ (self):
         pygame.init() # constructor
+        self.icon_font = pygame.font.Font("fonts/Font Awesome 7 Free-Solid-900.otf", 28)
         size = 1280, 720
         self.screen = pygame.display.set_mode(size,pygame.RESIZABLE)
         # load buttons
@@ -30,7 +31,7 @@ class Main:
         self.font = pygame.font.Font(None, 28)
         self.damage_popups = []
         self.state="mainmenu"
-        self.buttons = GameButtons(self.ui_manager)
+        self.buttons = GameButtons(self.ui_manager, self.icon_font)
         #load menu theme indefinitely
         pygame.mixer.music.load("audios/menu_theme.wav")
         pygame.mixer.music.play(-1)
@@ -268,10 +269,10 @@ class Main:
 
     def try_generate_pickup(self, enemy):
         if (random.random()<0.25): # 25% chance for enemy to drop coin on death
-            coin=CoinPickup(enemy.rect.x,enemy.rect.y)
+            coin=CoinPickup(enemy.rect.x,enemy.rect.y, self.icon_font)
             self.coins.append(coin)
         elif random.random()<0.25: # chance to drop health if a coin does not drop
-            heart=HealthPickup(enemy.rect.x,enemy.rect.y)
+            heart=HealthPickup(enemy.rect.x,enemy.rect.y, self.icon_font)
             self.hearts.append(heart)
 
     def handle_enemy_death(self, enemy):

@@ -4,10 +4,9 @@ import pygame_gui
 
 
 class GameButtons:
-    def __init__(self, manager):
+    def __init__(self, manager, icon_font):
         self.manager = manager
-
-        self.icon_font = pygame.font.Font("fonts/Font Awesome 7 Free-Solid-900.otf", 28)
+        self.icon_font = icon_font
 
         self.icons = {
             "play": "\uf04b",
